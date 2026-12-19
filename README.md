@@ -6,7 +6,7 @@ OpenDine is a self-hosted system for running a restaurant's bookings and takeawa
 
 [Español más abajo](#español)
 
-> Prefer we set it up for you? Write to [hello@example.com](mailto:hello@example.com).
+> Prefer we set it up for you? Write to [info@auramediaconsulting.es](mailto:info@auramediaconsulting.es).
 
 ## Features
 
@@ -130,7 +130,7 @@ Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). To report a s
 
 OpenDine es un sistema autoalojado para gestionar las reservas y los pedidos para llevar de un restaurante. Tiene tres partes: una API (FastAPI + PostgreSQL), una aplicación web para el personal y los clientes (Next.js) y una app móvil para comensales (Expo). Nació como una aplicación en producción y se ha limpiado para publicarla como punto de partida que puedes ejecutar, modificar y ampliar.
 
-> ¿Prefieres que te lo montemos? Escríbenos a [hello@example.com](mailto:hello@example.com).
+> ¿Prefieres que te lo montemos? Escríbenos a [info@auramediaconsulting.es](mailto:info@auramediaconsulting.es).
 
 ### Funciones
 
