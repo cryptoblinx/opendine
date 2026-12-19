@@ -1,0 +1,46 @@
+name: Docker Compose
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docker-compose.yml'
+      - '.env.example'
+      - 'apps/api/Dockerfile'
+      - 'apps/web/Dockerfile'
+      - '.github/workflows/compose-ci.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docker-compose.yml'
+      - '.env.example'
+      - 'apps/api/Dockerfile'
+      - 'apps/web/Dockerfile'
+
+jobs:
+  up:
+    name: Build, start and probe
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Use the example configuration
+        run: cp .env.example .env
+
+      - name: Start the stack
+        run: docker compose up --build -d --wait --wait-timeout 300
+
+      - name: Probe API and web
+        run: |
+          curl -fsS http://localhost:8000/health
+          curl -fsS -o /dev/null http://localhost:3000/
+
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v

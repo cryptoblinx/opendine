@@ -1,0 +1,77 @@
+# OpenDine: database + API + web.
+#
+#   cp .env.example .env
+#   docker compose up --build
+#
+# Web: http://localhost:3000   API: http://localhost:8000 (docs at /docs when DEBUG=true)
+# The first start creates the schema and seeds fictional demo data; the demo
+# passwords are printed in the API log (docker compose logs api).
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-opendine}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-opendine}
+      POSTGRES_DB: ${POSTGRES_DB:-opendine}
+    ports:
+      # Bound to localhost only, for running the API or tests from your machine.
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      context: ./apps/api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-opendine}:${POSTGRES_PASSWORD:-opendine}@postgres:5432/${POSTGRES_DB:-opendine}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3000}
+      API_URL: ${API_URL:-http://localhost:8000}
+    ports:
+      - '${API_PORT:-8000}:8000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: >
+      sh -c "alembic upgrade head &&
+             if [ \"$${SEED_DEMO_DATA:-true}\" = \"true\" ]; then python -m scripts.seed --if-empty; fi &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    healthcheck:
+      test: ['CMD', 'python', '-c', "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        # Inlined into the browser bundle at build time: use addresses the
+        # browser can reach.
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+        NEXT_PUBLIC_SUPPORT_EMAIL: ${NEXT_PUBLIC_SUPPORT_EMAIL:-}
+        NEXT_PUBLIC_PRIVACY_URL: ${NEXT_PUBLIC_PRIVACY_URL:-}
+        NEXT_PUBLIC_TERMS_URL: ${NEXT_PUBLIC_TERMS_URL:-}
+    restart: unless-stopped
+    environment:
+      # Server-side rendering talks to the API over the compose network.
+      API_INTERNAL_URL: http://api:8000
+      FORCE_HTTPS: ${FORCE_HTTPS:-false}
+    ports:
+      - '${WEB_PORT:-3000}:3000'
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
