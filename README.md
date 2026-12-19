@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/banner.png" alt="OpenDine: bookings, waitlist and takeaway for restaurants. Self-hosted, open source." width="100%"></p>
+
 # OpenDine
 
 OpenDine is a self-hosted system for running a restaurant's bookings and takeaway orders. It has three parts: an API (FastAPI + PostgreSQL), a web app for staff and guests (Next.js), and a mobile app for diners (Expo). It started life as a production app and was cleaned up to be published as a starting point you can run, change and build on.
